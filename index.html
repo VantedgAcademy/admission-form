@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admission Inquiry | Vantedge Academy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            // Updated with your Public Key
+            emailjs.init("hgtix7o8vZpuCafa4");
+        })();
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --brand-dark: #0f172a;
+            --brand-primary: #10b981;
+            --brand-secondary: #059669;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --bg-light: #f1f5f9;
+            --white: #ffffff;
+            --error: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg-light); 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .form-card {
+            background: var(--white);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        .header {
+            background: var(--white);
+            padding: 40px 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .brand-logo-container {
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .brand-logo-container svg {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+        }
+
+        .header h1 { 
+            font-size: 1.25rem; 
+            font-weight: 800; 
+            color: var(--brand-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 12px;
+        }
+        
+        .header p { 
+            font-size: 0.9rem; 
+            color: var(--brand-primary);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .progress-container {
+            height: 6px;
+            background: #f1f5f9;
+            margin-top: 25px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--brand-primary);
+            width: 33.33%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        form { padding: 30px; }
+        .step { display: none; }
+        .step.active { display: block; animation: slideIn 0.3s ease-out; }
+        
+        @keyframes slideIn { 
+            from { opacity: 0; transform: translateX(10px); } 
+            to { opacity: 1; transform: translateX(0); } 
+        }
+
+        .input-group { margin-bottom: 18px; position: relative; }
+        label { display: block; font-size: 0.75rem; font-weight: 700; margin-bottom: 6px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+        }
+
+        input:focus, select:focus { 
+            border-color: var(--brand-primary); 
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+
+        input.invalid { border-color: var(--error); }
+        .error-text { color: var(--error); font-size: 0.7rem; margin-top: 4px; display: none; }
+
+        .btn-group { display: flex; gap: 12px; margin-top: 25px; }
+        
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-next { background: var(--brand-dark); color: white; }
+        .btn-next:hover { background: #1e293b; transform: translateY(-1px); }
+        
+        .btn-prev { background: #f1f5f9; color: var(--text-muted); }
+        .btn-prev:hover { background: #e2e8f0; }
+        
+        .btn-submit { background: var(--brand-primary); color: white; }
+        .btn-submit:hover { background: var(--brand-secondary); }
+
+        .loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .success-screen {
+            padding: 80px 40px;
+            text-align: center;
+            display: none;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: var(--brand-primary);
+            margin-bottom: 24px;
+            background: rgba(16, 185, 129, 0.1);
+            width: 100px;
+            height: 100px;
+            line-height: 100px;
+            border-radius: 50%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .success-screen h2 { color: var(--brand-dark); margin-bottom: 12px; }
+        .success-screen p { color: var(--text-muted); font-size: 1rem; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <div class="form-card">
+        <div class="header" id="formHeader">
+            <div class="brand-logo-container">
+                <svg width="350" height="100" viewBox="0 0 350 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="15" y="15" width="70" height="70" rx="18" fill="#0F172A"/>
+                    <path d="M50 30L30 80H45L50 65L50 30Z" fill="white"/>
+                    <path d="M50 30L70 80H55L50 65L50 30Z" fill="white"/>
+                    <path d="M50 40L42 65H58L50 40Z" fill="#10B981"/>
+                    <text x="95" y="55" font-family="Arial, sans-serif" font-weight="900" font-size="32" fill="#0F172A">VANTEDGE</text>
+                    <text x="95" y="82" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#10B981" letter-spacing="4">ACADEMY</text>
+                </svg>
+            </div>
+            <h1>Admission Inquiry</h1>
+            <p>Session 2026 - 2027</p>
+            <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+
+        <form id="admissionForm">
+            <div class="step active" id="step1">
+                <div class="input-group">
+                    <label>Student Full Name</label>
+                    <input type="text" id="s_name" placeholder="Enter student's name" required>
+                </div>
+                <div class="input-group">
+                    <label>Applying for Class</label>
+                    <select id="s_class" required>
+                        <option value="">Choose Class</option>
+                        <option>Class 8</option>
+                        <option>Class 9</option>
+                        <option>Class 10</option>
+                        <option>Class 11</option>
+                        <option>Class 12</option>
+                    </select>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-next" onclick="goToStep(2)">Next Step <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <div class="step" id="step2">
+                <div class="input-group">
+                    <label>Current School Name</label>
+                    <input type="text" id="s_school" placeholder="Current school" required>
+                </div>
+                <div class="input-group">
+                    <label>Target Competitive Exam</label>
+                    <select id="s_course" required>
+                        <option value="JEE">JEE (Engineering)</option>
+                        <option value="NEET">NEET (Medical)</option>
+                        <option value="Foundation">Foundation (Class 8-10)</option>
+                    </select>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-prev" onclick="goToStep(1)">Back</button>
+                    <button type="button" class="btn btn-next" onclick="goToStep(3)">Next Step <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <div class="step" id="step3">
+                <div class="input-group">
+                    <label>Parent/Guardian Name</label>
+                    <input type="text" id="p_name" placeholder="Full name" required>
+                </div>
+                <div class="input-group">
+                    <label>WhatsApp Number</label>
+                    <input type="tel" id="p_whatsapp" placeholder="10-digit mobile number" required pattern="[0-9]{10}" maxlength="10">
+                    <span class="error-text" id="phoneError">Please enter a valid 10-digit number</span>
+                </div>
+                <div class="input-group">
+                    <label>Email ID</label>
+                    <input type="email" id="p_email" placeholder="email@example.com" required>
+                </div>
+                <div class="input-group">
+                    <label>Your Current City</label>
+                    <input type="text" id="p_loc" placeholder="City" required>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-prev" onclick="goToStep(2)">Back</button>
+                    <button type="submit" class="btn btn-submit" id="finalBtn">
+                        <span id="btnText">Submit Application</span>
+                        <div class="loader" id="btnLoader"></div>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <div class="success-screen" id="successScreen">
+            <div class="success-icon"><i class="fas fa-check"></i></div>
+            <h2>Submission Received</h2>
+            <p>Thank you for your interest in Vantedge Academy.<br>Our admissions team will contact you shortly.</p>
+        </div>
+    </div>
+
+    <script>
+        function goToStep(step) {
+            if (step > 1) {
+                const currentStep = document.getElementById(`step${step-1}`);
+                const inputs = currentStep.querySelectorAll('input, select');
+                let valid = true;
+                inputs.forEach(i => { if(!i.checkValidity()) { i.reportValidity(); valid = false; } });
+                if(!valid) return;
+            }
+
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById(`step${step}`).classList.add('active');
+            const progress = (step / 3) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        document.getElementById('admissionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const whatsappInput = document.getElementById('p_whatsapp');
+            const phoneError = document.getElementById('phoneError');
+            
+            if (!/^\d{10}$/.test(whatsappInput.value)) {
+                whatsappInput.classList.add('invalid');
+                phoneError.style.display = 'block';
+                return;
+            } else {
+                whatsappInput.classList.remove('invalid');
+                phoneError.style.display = 'none';
+            }
+
+            const btn = document.getElementById('finalBtn');
+            const loader = document.getElementById('btnLoader');
+            const txt = document.getElementById('btnText');
+            
+            btn.disabled = true;
+            txt.innerText = "Sending...";
+            loader.style.display = "inline-block";
+
+            const templateParams = {
+                student_name: document.getElementById('s_name').value,
+                student_class: document.getElementById('s_class').value,
+                school_name: document.getElementById('s_school').value,
+                target_course: document.getElementById('s_course').value,
+                parent_name: document.getElementById('p_name').value,
+                whatsapp_number: document.getElementById('p_whatsapp').value,
+                email_id: document.getElementById('p_email').value,
+                location: document.getElementById('p_loc').value
+            };
+
+            // Updated with your Service ID and Template ID
+            emailjs.send("service_ae1m427", "template_evtxjur", templateParams)
+                .then(function() {
+                    document.getElementById('admissionForm').style.display = 'none';
+                    document.getElementById('formHeader').style.display = 'none';
+                    document.getElementById('successScreen').style.display = 'block';
+                }, function(error) {
+                    console.error("EmailJS Error:", error);
+                    alert("Submission failed. Please try again later.");
+                    btn.disabled = false;
+                    txt.innerText = "Submit Application";
+                    loader.style.display = "none";
+                });
+        });
+    </script>
+</body>
+</html>
